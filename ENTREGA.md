@@ -45,6 +45,49 @@ https://github.com/indadominguez/Gestion_de_eventos.git
 - **Roles**: `PARTICIPANTE` y `ORGANIZADOR`. Solo `ORGANIZADOR` puede crear, editar o eliminar eventos.
 - **CORS**: configurado para permitir peticiones desde el cliente Angular (orígenes, métodos y headers incluyendo `Authorization` y `Content-Type`).
 - **Blacklist en memoria**: los `jti` de tokens cerrados con `/auth/logout` se invalidan hasta que expiren.
+- **Seguridad condicional**: activada con `security.enabled=true` en `application.properties` o como argumento de arranque.
+
+### Cómo usar los endpoints de autenticación
+
+**Registro de usuario (público):**
+```powershell
+curl.exe -X POST "http://127.0.0.1:8080/auth/register" `
+  -H "Content-Type: application/json" `
+  -d "{\"username\":\"ana\",\"email\":\"ana@email.com\",\"password\":\"password123\"}"
+```
+
+**Login (público):**
+```powershell
+curl.exe -X POST "http://127.0.0.1:8080/auth/login" `
+  -H "Content-Type: application/json" `
+  -d "{\"username\":\"ana\",\"password\":\"password123\"}"
+```
+
+Respuesta (ejemplo):
+```json
+{"token":"eyJhbG...","username":"ana","rol":"PARTICIPANTE"}
+```
+
+**Obtener datos del usuario autenticado (requiere token):**
+```powershell
+curl.exe -X GET "http://127.0.0.1:8080/auth/me" `
+  -H "Authorization: Bearer <token>"
+```
+
+**Cerrar sesión (invalidar token):**
+```powershell
+curl.exe -X POST "http://127.0.0.1:8080/auth/logout" `
+  -H "Authorization: Bearer <token>"
+```
+
+**Llamar a un endpoint protegido con el token:**
+```powershell
+curl.exe -X GET "http://127.0.0.1:8080/api/v1/eventos/id/1" `
+  -H "Authorization: Bearer <token>"
+```
+
+**Rutas públicas:** `/auth/register`, `/auth/login`.
+**Rutas protegidas:** todo lo demás. Consultas de eventos (`GET`) requieren cualquier rol autenticado; creación/edición/borrado (`POST`, `PUT`, `DELETE`) solo `ORGANIZADOR`.
 
 ## Evidencia de pruebas ejecutadas
 
@@ -55,7 +98,8 @@ https://github.com/indadominguez/Gestion_de_eventos.git
 BUILD SUCCESSFUL
 ```
 
-Tests que pasan:
+23 tests pasando, entre ellos:
+- `GestionEventosApplicationTests > contextLoads` — el contexto de Spring carga correctamente con seguridad.
 - `EventoControladorTest` — comprueba que `GET /api/v1/eventos` devuelve `200 OK` y el JSON esperado.
 - `EventoServicioTest` — comprueba listado, obtención por id, creación (duplicado y éxito), actualización y eliminación.
 - `EventoRepoTest` — comprueba `findByNombreContainingIgnoreCase`.
@@ -91,6 +135,12 @@ Requisitos: JDK 25.
 
 ```powershell
 .\gradlew.bat bootRun --args='--spring.profiles.active=dev --server.address=127.0.0.1'
+```
+
+Para activar la seguridad JWT, añade `security.enabled=true` en `application.properties` o pásalo como argumento:
+
+```powershell
+.\gradlew.bat bootRun --args='--spring.profiles.active=dev --server.address=127.0.0.1 --security.enabled=true'
 ```
 
 La API queda disponible en `http://127.0.0.1:8080`.
