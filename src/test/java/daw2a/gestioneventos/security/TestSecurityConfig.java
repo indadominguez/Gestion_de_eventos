@@ -1,6 +1,7 @@
 package daw2a.gestioneventos.security;
 
 import daw2a.gestioneventos.servicio.AuthService;
+import org.springframework.context.annotation.Profile;
 import daw2a.gestioneventos.security.JwtUtil;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,6 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.List;
 
 @Configuration
+@Profile("test")
 public class TestSecurityConfig {
 
     @Bean
