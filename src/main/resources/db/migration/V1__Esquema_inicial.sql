@@ -7,6 +7,7 @@ CREATE SEQUENCE IF NOT EXISTS hibernate_sequence START WITH 1 INCREMENT BY 50;
 CREATE SEQUENCE IF NOT EXISTS evento_seq START WITH 1 INCREMENT BY 50;
 CREATE SEQUENCE IF NOT EXISTS organizador_seq START WITH 1 INCREMENT BY 50;
 CREATE SEQUENCE IF NOT EXISTS sequence_participante START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE IF NOT EXISTS usuario_seq START WITH 1 INCREMENT BY 50;
 
 -- Tabla: organizador
 CREATE TABLE organizador (
@@ -40,4 +41,16 @@ CREATE TABLE participante (
     PRIMARY KEY (id),
     CONSTRAINT uk_participante_usuario UNIQUE (usuario),
     CONSTRAINT fk_participante_evento FOREIGN KEY (evento_id) REFERENCES evento(id)
+);
+
+-- Tabla: usuarios (seguridad)
+CREATE TABLE usuarios (
+    id BIGINT NOT NULL,
+    username VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    rol VARCHAR(255) NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uk_usuarios_username UNIQUE (username),
+    CONSTRAINT uk_usuarios_email UNIQUE (email)
 );
